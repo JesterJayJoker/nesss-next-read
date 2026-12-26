@@ -135,6 +135,26 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 #owned-backup{margin-top:10px;padding-top:6px}
 @media(max-width:760px){.manage-link{display:block}.masthead{scroll-margin:14px}}
 @media(min-width:761px){#back-to-wheel{display:none}}
+.spin-actions{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);width:100%;max-width:370px;gap:10px;align-items:stretch}
+.spin-actions.trio{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) minmax(0,1.13fr)}
+.spin-actions button{min-width:0;min-height:50px;padding:11px 5px;border-radius:11px;font-weight:650;line-height:1.25}
+.spin-actions .primary{font-size:.98rem;letter-spacing:0}
+.spin-actions .secondary{font-size:.9rem}
+#redo{color:var(--cream);background:#56323d;border-color:#b08185}
+#redo:enabled:hover{background:#704352}
+#test-spin{color:var(--cream);background:#1b2b24;border-color:#869478}
+#test-spin:enabled:hover{background:#35483d}
+.practice .live-label,.practice .winner-head{color:#ffdfa8;font-weight:700}
+.practice .medallion{background:radial-gradient(circle at 45% 30%,#684450,#38242d 80%)}
+.spin-actions button:disabled{cursor:default}
+@media(max-width:374px){
+ .spin-actions{gap:7px}
+ .spin-actions .primary{font-size:.9rem}
+ .spin-actions .secondary{font-size:.85rem}
+ .spin-actions.trio{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+ .spin-actions.trio .primary{grid-column:1/-1}
+ .spin-actions.trio .secondary{min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -150,7 +170,7 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 <button type="button" id="manage-owned" class="manage-link" hidden>Add or remove books ↓</button>
 </header>
 <div class="layout">
-<section class="card pick-panel" aria-label="Spin the book wheel">
+<section class="card pick-panel" id="picker" aria-label="Spin the book wheel">
 <div class="wheel-area" id="wheel-area" role="img" aria-label="Wheel with one equal segment per book and a fixed pointer">
 <div class="rotor-clip"><div class="rotor" id="rotor"><canvas id="wheel" width="900" height="900"></canvas></div></div>
 <div class="pointer" aria-hidden="true"></div><div class="highlight" aria-hidden="true"></div>
@@ -160,11 +180,16 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 <span class="live-label" id="live-label">Let fate choose</span>
 <p class="live-title" id="live-title">Spin for your next chapter.</p>
 </div>
+<div class="spin-actions" id="spin-actions" role="group" aria-label="Wheel controls">
 <button type="button" class="primary" id="spin">Spin the Wheel</button>
+<button type="button" class="secondary" id="redo" aria-describedby="odds" hidden>Redo</button>
+<button type="button" class="secondary" id="end-test" hidden>End Test</button>
+<button type="button" class="secondary" id="test-spin" aria-describedby="odds">Test Spin</button>
+</div>
 <p class="odds" id="odds">Each eligible book has the same chance.</p>
 <p class="release-summary" id="release-summary" aria-live="polite">7 upcoming releases are held until publication day.</p>
 <div class="winner" id="winner" hidden aria-live="polite" aria-atomic="true">
-<div class="winner-head">Your next read</div>
+<div class="winner-head" id="winner-heading">Your next read</div>
 <div class="winner-content">
 <div class="cover-frame"><span class="cover-alt" id="cover-fallback">Cover unavailable</span><img id="cover" alt="" hidden></div>
 <div style="min-width:0;flex:1">
@@ -251,6 +276,9 @@ try {const saved=JSON.parse(localStorage.getItem(localKey)||'null');
 const ownedSnapshot=JSON.parse($('owned-data').textContent);
 let mode='tbr',tbrRecords=records,tbrMeta=meta;
 let rotation=0, spinning=false, winnerIndex=-1, pool=[], eligibilityDay="", upcomingOnly=false;
+// Real picks last for this page visit. Practice never writes to them or to a shelf.
+const picks={tbr:null,owned:null};
+let testing=false;
 const releaseDates=snapshot.meta.releaseDates||{};
 function localDay(now=new Date()){return String(now.getFullYear()).padStart(4,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")}
 function verifiedDate(r){return /^\d{4}-\d{2}-\d{2}$/.test(r[6]||"")?r[6]:(releaseDates[r[2]]||"")}
@@ -507,6 +535,7 @@ function setTabsDisabled(value){
  for(const id of ['tbr-mode','owned-mode','open-add','undo-owned','restore-owned','export-owned','owned-file'])$(id).disabled=value;
  for(const btn of $('book-list').querySelectorAll('.remove-book'))btn.disabled=value;
  $('live').classList.toggle('in-motion',spinning);
+ for(const id of ['spin','redo','test-spin','end-test'])$(id).disabled=value||!pool.length||(id==='redo'&&pool.length<2);
 }
 function setRotation(r){
  rotation=r;rotor.style.transform='rotate('+r+'deg)';
@@ -519,7 +548,8 @@ function setPassing(index){
  $('live-title').dataset.edition=row[2];
 }
 function showWinner(index){
- const row=pool[index];winnerIndex=index;
+ const row=pool[index];
+ $('winner-heading').textContent=testing?'Test result':'Your next read';
  $('winner-title').textContent=row[3];$('winner-author').textContent=displayAuthor(row);
  $('winner-link').href=url(row);$('winner-link').textContent=goodId(row[2])?'View on Goodreads':'Search Goodreads';$('winner').dataset.edition=row[2];$('winner').dataset.index=String(index);
  const img=$('cover');img.hidden=true;img.style.display='none';img.removeAttribute('src');
@@ -531,31 +561,77 @@ function showWinner(index){
   img.src=src;
  }
  $('winner').hidden=false;
- $('wheel-area').classList.add('done');$('wheel-area').setAttribute('aria-label','Pointer landed on '+row[3]);
- $('live-label').textContent='Under the pointer';
- $('spin').textContent='Spin Again';
+ $('wheel-area').classList.add('done');$('wheel-area').setAttribute('aria-label',(testing?'Test spin landed on ':'Pointer landed on ')+row[3]);
+ $('live-label').textContent=testing?'Test result':'Under the pointer';
 }
-function spin(){
- if(spinning)return;syncOwned();refreshDay();if(!pool.length)return;
- spinning=true; setTabsDisabled(true); $('spin').disabled=true;$('import').disabled=true;$('download').disabled=true;$('winner').hidden=true;
+function renderControls(){
+ const count=pool.length,hasPick=winnerIndex>=0,canRedo=hasPick&&count>1&&!testing;
+ $('picker').classList.toggle('practice',testing);
+ $('spin').hidden=testing&&hasPick;
+ $('spin').textContent=!count?(records.length?'No eligible books':'No books yet'):testing?'Spin for Real':hasPick?'Spin Again':'Spin the Wheel';
+ $('redo').hidden=!canRedo;$('redo').textContent='Redo';
+ $('test-spin').textContent=testing?'Test Again':'Test Spin';
+ $('end-test').hidden=!testing;
+ $('end-test').className=hasPick?'primary':'secondary';
+ $('end-test').textContent=hasPick?'Back to My Pick':'End Test';
+ $('spin-actions').classList.toggle('trio',canRedo||(testing&&!hasPick));
+ $('test-spin').disabled=!count;$('redo').disabled=!canRedo;$('spin').disabled=!count;
+ let hint=count===1?'Only one book is eligible.':'Each eligible book has a 1 in '+count+' chance.';
+ if(!count)hint=records.length?'All current books are awaiting publication.':'';
+ else if(testing)hint=hasPick?'Practice only. Your original pick is unchanged.':'Practice only. Spin for Real to choose your next read.';
+ else if(canRedo)hint='Redo skips this pick once. Spin Again includes all '+count+' books.';
+ $('odds').textContent=hint;
+}
+function finishSpin(end,practice){
+ setRotation(normalize(end));
+ // Use the pointer position to resolve both real and practice results.
+ const landed=indexAt(rotation);
+ if(!practice){winnerIndex=landed;picks[mode]=pool[landed][2]}
+ testing=practice;spinning=false;
+ setPassing(landed);showWinner(landed);
+ setTabsDisabled(false);renderControls();
+ $('import').disabled=false;$('download').disabled=false;
+ syncOwned();
+}
+function drawIndex(count,skip){
+ // Select among the other n−1 entries without changing the segment layout.
+ if(skip<0)return uniform(count);
+ const slot=uniform(count-1);
+ return slot>=skip?slot+1:slot;
+}
+function spin(kind='real'){
+ if(spinning||$('spin').disabled)return;
+ syncOwned();refreshDay();
+ const count=pool.length,practice=kind==='test',redo=kind==='redo';
+ if(!count||(redo&&(testing||count<2||winnerIndex<0)))return;
+ const index=drawIndex(count,redo?winnerIndex:-1);
+ spinning=true;setTabsDisabled(true);
+ $('import').disabled=true;$('download').disabled=true;$('winner').hidden=true;
  $('wheel-area').classList.remove('done');$('winner').removeAttribute('data-edition');
- $('spin').textContent='Spinning…';$('live-label').textContent='Passing the pointer';
- const index=uniform(pool.length),start=normalize(rotation),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,end=destination(index,start,pool.length,reduced?0:6);
+ $('wheel-area').setAttribute('aria-label',practice?'Test spin in progress':'Spin in progress');
+ $('picker').classList.toggle('practice',practice);
+ $(practice?'test-spin':redo?'redo':'spin').textContent=practice?'Testing…':redo?'Redo…':'Spinning…';
+ $('live-label').textContent=practice?'Test spin':redo?'Choosing a different book':'Passing the pointer';
+ $('odds').textContent=practice?'Practice only.':redo?'Choosing from '+(count-1)+' other '+(count===2?'book.':'books.'):'Every eligible book has an equal chance.';
+ const start=normalize(rotation),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const end=destination(index,start,count,reduced?0:6);
  setRotation(start);
- if(reduced){setRotation(normalize(end));const landed=indexAt(rotation);setPassing(landed);showWinner(landed);spinning=false;setTabsDisabled(false);$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;return;}
+ if(reduced){finishSpin(end,practice);return}
  const duration=4900;let t0,previous=-1;
  function frame(now){
-  if(t0===undefined)t0=now;const p=Math.min(1,(now-t0)/duration);
-  const eased=1-Math.pow(1-p,4);
-  setRotation(start+(end-start)*eased);
+  if(t0===undefined)t0=now;
+  const p=Math.min(1,(now-t0)/duration);
+  if(p>=1){finishSpin(end,practice);return}
+  setRotation(start+(end-start)*(1-Math.pow(1-p,4)));
   const under=indexAt(rotation);if(under!==previous){setPassing(under);previous=under}
-  if(p<1){requestAnimationFrame(frame);return}
-  // Resolve the winner from the same geometry the pointer uses; target is at a sector's center.
-  setRotation(normalize(end));const landed=indexAt(rotation);
-  setPassing(landed);showWinner(landed);
-  spinning=false;setTabsDisabled(false);$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;syncOwned();
+  requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
+}
+function endTest(){
+ if(spinning||!testing)return;
+ resetUI();
+ $('spin').focus({preventScroll:true});
 }
 function matches(r,q){return (r[3]+' '+r[4]+' '+displayAuthor(r)).toLocaleLowerCase().includes(q)}
 function renderList(){
@@ -588,23 +664,27 @@ function resetUI(){
  $('refresh-panel').hidden=owned;
  for(const id of ['manage-owned','owned-tools','owned-backup'])$(id).hidden=!owned;
  $('download').hidden=owned||!locallyImported;
- updatePool();const n=pool.length,total=records.length,held=total-n;winnerIndex=-1;setRotation(0);
+ updatePool();const n=pool.length,total=records.length,held=total-n;testing=false;
+ winnerIndex=pool.findIndex(r=>r[2]===picks[mode]);
+ if(winnerIndex<0)picks[mode]=null;
+ setRotation(0);
  $('wheel-area').classList.toggle('numbered',n>0&&n<=24);
  $('upcoming-filter').hidden=owned&&!held;
  if(!held)upcomingOnly=false;
  $('live-title').removeAttribute('data-edition');
- $('winner').hidden=true;$('winner').removeAttribute('data-edition');$('wheel-area').classList.remove('done');
+ $('winner').hidden=true;$('winner').removeAttribute('data-edition');$('winner').removeAttribute('data-index');$('wheel-area').classList.remove('done');
  $('wheel-area').setAttribute('aria-label','Wheel with '+n+' equal segments and a fixed pointer');
  $('header-count').textContent=total+(total===1?' book':' books');$('shelf-count').textContent=total+(total===1?' title':' titles');$('wheel-number').textContent=n;
  $('wheel-sub').textContent=n===1?'eligible book':'eligible books';$('live-label').textContent=n?'Let fate choose':'Awaiting releases';$('live-title').textContent=n?'Spin for your next chapter.':'No eligible books to spin yet.';
- $('spin').textContent=n?'Spin the Wheel':'No eligible books';$('spin').disabled=!n;$('import').disabled=false;$('download').disabled=false;
- $('odds').textContent=n?'Each eligible book has a 1 in '+n+' chance on every spin.':'All current books are awaiting publication.';
- if(!total){
-  $('live-label').textContent='Empty shelf';$('live-title').textContent='Add your first book below.';
-  $('spin').textContent='No books yet';$('odds').textContent='';
- }
+ $('import').disabled=false;$('download').disabled=false;
+ if(!total){$('live-label').textContent='Empty shelf';$('live-title').textContent='Add your first book below.'}
  $('release-summary').hidden=owned&&!held;$('release-summary').textContent=held?held+' upcoming '+(held===1?'release is':'releases are')+' held until publication day.':'All '+total+' books are eligible for spins.';
- $('provenance').textContent=meta.note; drawWheel();renderList();
+ $('provenance').textContent=meta.note;drawWheel();renderList();
+ if(winnerIndex>=0){
+  setRotation(normalize(destination(winnerIndex,0,n,0)));
+  setPassing(winnerIndex);showWinner(winnerIndex);
+ }
+ renderControls();
 }
 function csvRows(text){
  // RFC 4180-style parser: quoted fields, escaped quotes and embedded newlines.
@@ -659,7 +739,10 @@ $('download').addEventListener('click',()=>{
 });
 $('tbr-mode').addEventListener('click',()=>setMode('tbr'));
 $('owned-mode').addEventListener('click',()=>setMode('owned'));
-$('spin').addEventListener('click',spin);
+$('spin').addEventListener('click',()=>spin('real'));
+$('redo').addEventListener('click',()=>spin('redo'));
+$('test-spin').addEventListener('click',()=>spin('test'));
+$('end-test').addEventListener('click',endTest);
 $('search').addEventListener('input',()=>{refreshDay();renderList()});
 $('upcoming-filter').addEventListener('click',()=>{refreshDay();upcomingOnly=!upcomingOnly;renderList()});
 window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});setInterval(refreshDay,60_000);
