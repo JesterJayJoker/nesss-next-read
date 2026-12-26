@@ -31,7 +31,8 @@ h1{font-size:clamp(2.65rem,7vw,4.45rem);letter-spacing:-.04em;line-height:1.03;m
 .card{border:1px solid var(--edge);background:linear-gradient(153deg,#25322a,#1c2623 76%);border-radius:20px;box-shadow:0 14px 42px #0004;min-width:0}
 .pick-panel{padding:22px 24px 24px;position:relative;display:flex;flex-direction:column;align-items:center}
 .wheel-area{position:relative;isolation:isolate;width:100%;max-width:420px;aspect-ratio:1;margin:7px auto 10px}
-.rotor{width:100%;height:100%;border-radius:50%;position:absolute;inset:0;box-shadow:0 11px 24px #080b0a90,inset 0 0 0 4px #231f15;overflow:hidden;will-change:transform}
+.rotor-clip{position:absolute;inset:-11px;overflow:hidden;pointer-events:none}
+.rotor{border-radius:50%;position:absolute;inset:11px;box-shadow:0 11px 24px #080b0a90,inset 0 0 0 4px #231f15;overflow:hidden;will-change:transform}
 canvas{display:block;width:100%;height:100%}
 .pointer{position:absolute;z-index:3;top:-3px;left:50%;transform:translateX(-50%);width:24px;height:30px;filter:drop-shadow(0 4px 4px #000a);background:linear-gradient(145deg,#fff0c6,#c6a267 54%,#8b673a);clip-path:polygon(0 0,100% 0,100% 38%,50% 100%,0 38%);border-radius:4px 4px 0 0}
 .medallion{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%);width:49%;aspect-ratio:1;border:2px solid #d0aa6e;border-radius:50%;background:radial-gradient(circle at 45% 30%,#34453a,#202922 80%);box-shadow:0 0 0 5px #2d3024,0 0 0 7px #ab8751,0 9px 20px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;padding:7%;overflow:hidden}
@@ -95,7 +96,7 @@ summary{cursor:pointer;color:var(--gold);font-weight:650;padding:5px 0;min-heigh
 <div class="layout">
 <section class="card pick-panel" aria-label="Spin the book wheel">
 <div class="wheel-area" id="wheel-area" role="img" aria-label="Wheel with one equal segment per book and a fixed pointer">
-<div class="rotor" id="rotor"><canvas id="wheel" width="900" height="900"></canvas></div>
+<div class="rotor-clip"><div class="rotor" id="rotor"><canvas id="wheel" width="900" height="900"></canvas></div></div>
 <div class="pointer" aria-hidden="true"></div><div class="highlight" aria-hidden="true"></div>
 <div class="medallion" aria-hidden="true"><span class="diamond">✧</span><span class="number" id="wheel-number">193</span><span class="sub" id="wheel-sub">books</span></div>
 </div>
