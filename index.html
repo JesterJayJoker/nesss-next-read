@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
-<title>Ness’s Next Read</title>
+<title>The Reading Wheel</title>
 <style>
 :root{--background:#131b1a;--panel:#1e2925;--panel2:#26342c;--ink:#f7edda;--muted:#cbbfa8;--gold:#d8b475;--bronze:#7c6644;--edge:#50604c;--rose:#955662;--cream:#f3e3c2}
 *{box-sizing:border-box}
@@ -156,6 +156,7 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 .practice .medallion{background:radial-gradient(circle at 45% 30%,#684450,#38242d 80%)}
 .spin-actions button:disabled{cursor:default}
 @media(max-width:760px){
+ h1{font-size:clamp(1.9rem,10.5vw,2.65rem)}
  .masthead{margin-bottom:14px}
  .wheel-tabs{margin-top:12px}
  .manage-link{margin-block:0 -9px}
@@ -173,7 +174,7 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 <main class="shell">
 <header class="masthead" id="masthead" tabindex="-1">
 <div class="ornament" aria-hidden="true">✦</div>
-<h1>Ness’s Next Read</h1>
+<h1>The Reading Wheel</h1>
 <p><strong id="header-count">193 books</strong> · <span id="mode-name">Goodreads Want to Read</span></p>
 <nav class="wheel-tabs" aria-label="Choose a reading wheel">
 <button type="button" class="wheel-tab" id="tbr-mode" aria-pressed="true">Goodreads TBR</button>
@@ -583,7 +584,7 @@ $('add-form').addEventListener('submit',e=>{
 $('export-owned').addEventListener('click',()=>{
  if(mode!=='owned'||spinning)return;
  const url=URL.createObjectURL(new Blob([serializeOwned(ownedRows)],{type:'application/json'}));
- const a=document.createElement('a');a.download='Ness-Owned-Books-'+localDay()+'.json';a.href=url;
+ const a=document.createElement('a');a.download='The-Reading-Wheel-Owned-Books-'+localDay()+'.json';a.href=url;
  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 });
 $('restore-owned').addEventListener('click',()=>$('owned-file').click());
