@@ -135,25 +135,37 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 #owned-backup{margin-top:10px;padding-top:6px}
 @media(max-width:760px){.manage-link{display:block}.masthead{scroll-margin:14px}}
 @media(min-width:761px){#back-to-wheel{display:none}}
-.spin-actions{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);width:100%;max-width:370px;gap:10px;align-items:stretch}
-.spin-actions.trio{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) minmax(0,1.13fr)}
-.spin-actions button{min-width:0;min-height:50px;padding:11px 5px;border-radius:11px;font-weight:650;line-height:1.25}
+.wheel-tools{max-width:460px;margin:9px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.wheel-tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;font-size:.91rem;font-weight:650;line-height:1.2;padding:9px 5px;border-radius:11px}
+.wheel-tools button:disabled{cursor:default}
+.wheel-tools svg{width:17px;height:17px;flex:none}
+#test-spin{color:#fff0d2;background:linear-gradient(#813e52,#5c2e3a);border-color:#d3a878;box-shadow:inset 0 0 0 2px #532c38}
+#test-spin:enabled:hover{background:#87495b}
+#reset-wheel{background:#1c2822;color:var(--cream);border:1px solid #8c9276}
+#reset-wheel:enabled:hover{background:#39493c}
+#round-status{margin:9px auto 0;font-size:.83rem;letter-spacing:.01em;color:var(--cream)}
+#round-warning{margin-top:6px;color:#ffc5a8;letter-spacing:normal}
+.books small.passed-book{font-weight:600;color:#e5bdc6}
+.spin-actions{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;max-width:350px;gap:10px;align-items:stretch}
+.spin-actions button{min-width:0;max-width:none;min-height:50px;padding:11px 5px;border-radius:11px;font-weight:650;line-height:1.25}
 .spin-actions .primary{font-size:.98rem;letter-spacing:0}
-.spin-actions .secondary{font-size:.9rem}
+.spin-actions .secondary{font-size:.94rem}
 #redo{color:var(--cream);background:#56323d;border-color:#b08185}
 #redo:enabled:hover{background:#704352}
-#test-spin{color:var(--cream);background:#1b2b24;border-color:#869478}
-#test-spin:enabled:hover{background:#35483d}
 .practice .live-label,.practice .winner-head{color:#ffdfa8;font-weight:700}
 .practice .medallion{background:radial-gradient(circle at 45% 30%,#684450,#38242d 80%)}
 .spin-actions button:disabled{cursor:default}
+@media(max-width:760px){
+ .masthead{margin-bottom:14px}
+ .wheel-tabs{margin-top:12px}
+ .manage-link{margin-block:0 -9px}
+ .wheel-area{max-width:min(365px,41svh)}
+ .live{min-height:65px;margin-bottom:10px}
+}
 @media(max-width:374px){
- .spin-actions{gap:7px}
- .spin-actions .primary{font-size:.9rem}
- .spin-actions .secondary{font-size:.85rem}
- .spin-actions.trio{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
- .spin-actions.trio .primary{grid-column:1/-1}
- .spin-actions.trio .secondary{min-height:46px}
+ .spin-actions,.wheel-tools{gap:7px}
+ .spin-actions .primary{font-size:.92rem}
+ .wheel-tools button{font-size:.85rem;gap:6px}
 }
 </style>
 </head>
@@ -167,6 +179,18 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 <button type="button" class="wheel-tab" id="tbr-mode" aria-pressed="true">Goodreads TBR</button>
 <button type="button" class="wheel-tab" id="owned-mode" aria-pressed="false">Owned Books</button>
 </nav>
+<div class="wheel-tools" role="group" aria-label="Practice and reset">
+<button type="button" class="secondary" id="test-spin" aria-describedby="test-help">
+<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3.5Q4 1.5 6 2.5L17 9Q18.5 10 17 11L6 17.5Q4 18.5 4 16.5Z"/></svg>
+<span id="test-label">Test Spin</span></button>
+<button type="button" class="secondary" id="reset-wheel" disabled>
+<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 3v5h5M3.1 8A7.2 7.2 0 1 1 3.5 13"/></svg>
+Reset Wheel</button>
+</div>
+<span id="test-help" hidden>Try a practice spin without changing your pick or passed books.</span>
+<p id="round-status" role="status" hidden></p>
+<p id="round-warning" role="alert" hidden>Wheel progress is temporary because this browser can’t save it.</p>
+
 <button type="button" id="manage-owned" class="manage-link" hidden>Add or remove books ↓</button>
 </header>
 <div class="layout">
@@ -184,7 +208,6 @@ dialog summary,.refresh summary{display:list-item;min-height:44px;padding:11px 0
 <button type="button" class="primary" id="spin">Spin the Wheel</button>
 <button type="button" class="secondary" id="redo" aria-describedby="odds" hidden>Redo</button>
 <button type="button" class="secondary" id="end-test" hidden>End Test</button>
-<button type="button" class="secondary" id="test-spin" aria-describedby="odds">Test Spin</button>
 </div>
 <p class="odds" id="odds">Each eligible book has the same chance.</p>
 <p class="release-summary" id="release-summary" aria-live="polite">7 upcoming releases are held until publication day.</p>
@@ -276,16 +299,71 @@ try {const saved=JSON.parse(localStorage.getItem(localKey)||'null');
 const ownedSnapshot=JSON.parse($('owned-data').textContent);
 let mode='tbr',tbrRecords=records,tbrMeta=meta;
 let rotation=0, spinning=false, winnerIndex=-1, pool=[], eligibilityDay="", upcomingOnly=false;
-// Real picks last for this page visit. Practice never writes to them or to a shelf.
-const picks={tbr:null,owned:null};
-let testing=false;
+// Keep each wheel's progress separate from the two lists. Edition IDs survive
+// reordering, adding books and refreshing the Goodreads export.
+const picks={tbr:null,owned:null},passed={tbr:new Set(),owned:new Set()};
+const progressKey=wheel=>'ness-wheel-progress-v1-'+wheel;
+const progressRaw={tbr:null,owned:null},temporary={tbr:false,owned:false};
+let held=0,passedHere=0,testing=false,loadingFile=false;
+function readProgress(wheel){
+ if(temporary[wheel])return false;
+ try{
+  const raw=localStorage.getItem(progressKey(wheel));
+  if(progressRaw[wheel]===raw)return false;
+  const value=raw?JSON.parse(raw):{passed:[],pick:null};
+  if(!Array.isArray(value?.passed)||!value.passed.every(id=>typeof id==='string'))throw Error('Invalid wheel progress');
+  passed[wheel]=new Set(value.passed);
+  picks[wheel]=typeof value.pick==='string'?value.pick:null;
+  progressRaw[wheel]=raw;
+  return true;
+ }catch{temporary[wheel]=true;return false}
+}
+function saveProgress(){
+ const raw=JSON.stringify({passed:[...passed[mode]],pick:picks[mode]});
+ try{
+  localStorage.setItem(progressKey(mode),raw);
+  progressRaw[mode]=raw;temporary[mode]=false;
+ }catch{temporary[mode]=true}
+ $('round-warning').hidden=!temporary[mode];
+}
+function syncProgress(){
+ if(spinning||loadingFile||$('confirm-dialog').open||$('add-dialog').open)return false;
+ if(!readProgress(mode))return false;
+ resetUI();return true;
+}
+window.addEventListener('storage',e=>{if(e.key===progressKey(mode)||e.key===null)syncProgress()});
+function updatePool(day=localDay()){
+ eligibilityDay=day;
+ const released=records.filter(r=>!isUpcoming(r,day));
+ held=records.length-released.length;
+ pool=released.filter(r=>!passed[mode].has(r[2]));
+ passedHere=released.length-pool.length;
+}
+function renderRound(){
+ $('round-warning').hidden=!temporary[mode];
+ $('round-status').hidden=!passedHere;
+ $('round-status').textContent=pool.length+' left on the wheel · '+passedHere+' passed';
+ $('reset-wheel').disabled=spinning||loadingFile||!(passed[mode].size||picks[mode]||testing);
+}
+function clearRound(){
+ if(spinning||loadingFile)return;
+ const wheel=mode;
+ const reset=()=>{
+  if(mode!==wheel||spinning||loadingFile)return;
+  passed[mode].clear();picks[mode]=null;
+  saveProgress();resetUI();$('test-spin').focus({preventScroll:true});
+ };
+ if(!passed[mode].size){reset();return}
+ const label=mode==='tbr'?'Goodreads TBR':'Owned Books';
+ askChange('Reset '+label+'?','Clear the current pick and return all passed books to this wheel. Your shelves and the other wheel stay unchanged.','Reset',reset);
+}
+
 const releaseDates=snapshot.meta.releaseDates||{};
 function localDay(now=new Date()){return String(now.getFullYear()).padStart(4,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")}
 function verifiedDate(r){return /^\d{4}-\d{2}-\d{2}$/.test(r[6]||"")?r[6]:(releaseDates[r[2]]||"")}
 function isUpcoming(r,day=eligibilityDay||localDay()){const date=verifiedDate(r);return Boolean(date&&date>day)}
 function releaseLabel(r){const date=verifiedDate(r);return date?new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"}).format(new Date(date+"T00:00:00Z")):""}
-function updatePool(day=localDay()){eligibilityDay=day;pool=records.filter(r=>!isUpcoming(r,day))}
-function refreshDay(){if(!spinning&&eligibilityDay!==localDay())resetUI()}
+function refreshDay(){if(!spinning&&!loadingFile&&eligibilityDay!==localDay())resetUI()}
 const rotor=$('rotor'), canvas=$('wheel'), ctx=canvas.getContext('2d'), TAU=Math.PI*2;
 const normalize=v=>((v%360)+360)%360;
 function authorName(raw) {
@@ -432,7 +510,7 @@ function changeOwned(next,message,action='edit'){
  $('search').value='';upcomingOnly=false;
  resetUI();showOwnedMessage(message);jumpTo('shelf');
 }
-function askOwned(heading,body,label,action){
+function askChange(heading,body,label,action){
  $('confirm-heading').textContent=heading;$('confirm-body').textContent=body;
  $('confirm-change').textContent=label;confirmAction=action;
  $('confirm-dialog').showModal();
@@ -440,7 +518,7 @@ function askOwned(heading,body,label,action){
 function removeOwned(r){
  if(spinning||mode!=='owned')return;
  const name=r[3]+(displayAuthor(r)?' by '+displayAuthor(r):'');
- askOwned('Remove from Owned Books?',name+'. Your Goodreads shelf stays unchanged.','Remove',()=>{
+ askChange('Remove from Owned Books?',name+'. Your Goodreads shelf stays unchanged.','Remove',()=>{
   changeOwned(ownedRows.filter(item=>item[2]!==r[2]),'Removed “'+r[3]+'”.');
  });
 }
@@ -515,7 +593,7 @@ $('owned-file').addEventListener('change',async e=>{
  setTabsDisabled(true);$('spin').disabled=true;
  try{
   const next=readOwned(await file.text());
-  askOwned('Restore Owned Books?','Replace your current list ('+ownedRows.length+') with the backup ('+next.length+')? Goodreads stays unchanged.','Restore',()=>changeOwned(next,'Backup restored.','restore'));
+  askChange('Restore Owned Books?','Replace your current list ('+ownedRows.length+') with the backup ('+next.length+')? Goodreads stays unchanged.','Restore',()=>changeOwned(next,'Backup restored.','restore'));
  }catch{
   showOwnedMessage('Could not read that backup. Your list is unchanged.');jumpTo('shelf');
  }finally{setTabsDisabled(false);$('spin').disabled=!pool.length}
@@ -524,7 +602,7 @@ window.addEventListener('storage',event=>{if(event.key===ownedKey||event.key===n
 loadOwned();
 
 function setMode(next){
- if(spinning||next===mode)return;
+ if(spinning||loadingFile||next===mode)return;
  if(mode==='tbr'){tbrRecords=records;tbrMeta=meta}
  syncOwned();mode=next;records=mode==='owned'?ownedRows:tbrRecords;meta=mode==='owned'?ownedSnapshot.meta:tbrMeta;
  upcomingOnly=false;$('search').value='';
@@ -532,10 +610,12 @@ function setMode(next){
  resetUI();
 }
 function setTabsDisabled(value){
+ loadingFile=value&&!spinning;
  for(const id of ['tbr-mode','owned-mode','open-add','undo-owned','restore-owned','export-owned','owned-file'])$(id).disabled=value;
  for(const btn of $('book-list').querySelectorAll('.remove-book'))btn.disabled=value;
  $('live').classList.toggle('in-motion',spinning);
- for(const id of ['spin','redo','test-spin','end-test'])$(id).disabled=value||!pool.length||(id==='redo'&&pool.length<2);
+ if(value){for(const id of ['spin','redo','test-spin','end-test','reset-wheel'])$(id).disabled=true}
+ else renderControls();
 }
 function setRotation(r){
  rotation=r;rotor.style.transform='rotate('+r+'deg)';
@@ -565,57 +645,63 @@ function showWinner(index){
  $('live-label').textContent=testing?'Test result':'Under the pointer';
 }
 function renderControls(){
- const count=pool.length,hasPick=winnerIndex>=0,canRedo=hasPick&&count>1&&!testing;
+ const count=pool.length,hasPick=winnerIndex>=0,canRedo=hasPick&&!testing;
  $('picker').classList.toggle('practice',testing);
  $('spin').hidden=testing&&hasPick;
- $('spin').textContent=!count?(records.length?'No eligible books':'No books yet'):testing?'Spin for Real':hasPick?'Spin Again':'Spin the Wheel';
+ $('spin').textContent=!count?(passedHere?'No books left':records.length?'No eligible books':'No books yet'):testing?'Spin for Real':hasPick?'Spin Again':'Spin the Wheel';
  $('redo').hidden=!canRedo;$('redo').textContent='Redo';
- $('test-spin').textContent=testing?'Test Again':'Test Spin';
- $('end-test').hidden=!testing;
+ $('test-label').textContent='Test Spin';
+ $('end-test').hidden=!testing;$('end-test').disabled=loadingFile;
  $('end-test').className=hasPick?'primary':'secondary';
  $('end-test').textContent=hasPick?'Back to My Pick':'End Test';
- $('spin-actions').classList.toggle('trio',canRedo||(testing&&!hasPick));
- $('test-spin').disabled=!count;$('redo').disabled=!canRedo;$('spin').disabled=!count;
+ $('test-spin').disabled=!count||loadingFile;$('redo').disabled=!canRedo||loadingFile;$('spin').disabled=!count||loadingFile;
  let hint=count===1?'Only one book is eligible.':'Each eligible book has a 1 in '+count+' chance.';
- if(!count)hint=records.length?'All current books are awaiting publication.':'';
+ if(!count)hint=passedHere?'Tap Reset Wheel above to bring back passed books.':records.length?'All current books are awaiting publication.':'';
  else if(testing)hint=hasPick?'Practice only. Your original pick is unchanged.':'Practice only. Spin for Real to choose your next read.';
- else if(canRedo)hint='Redo skips this pick once. Spin Again includes all '+count+' books.';
+ else if(canRedo)hint=count===1?'Last book left. Redo sets it aside until you reset.':'Redo passes on this book until you reset. Spin Again keeps it in the draw.';
  $('odds').textContent=hint;
+ renderRound();
 }
 function finishSpin(end,practice){
+ spinning=false;
+ // A concurrent change in a second tab takes priority over a stale spin.
+ if(readProgress(mode)){setTabsDisabled(false);resetUI();return}
  setRotation(normalize(end));
- // Use the pointer position to resolve both real and practice results.
  const landed=indexAt(rotation);
- if(!practice){winnerIndex=landed;picks[mode]=pool[landed][2]}
- testing=practice;spinning=false;
+ if(!practice){winnerIndex=landed;picks[mode]=pool[landed][2];saveProgress()}
+ testing=practice;
  setPassing(landed);showWinner(landed);
- setTabsDisabled(false);renderControls();
+ setTabsDisabled(false);
  $('import').disabled=false;$('download').disabled=false;
  syncOwned();
 }
-function drawIndex(count,skip){
- // Select among the other n−1 entries without changing the segment layout.
- if(skip<0)return uniform(count);
- const slot=uniform(count-1);
- return slot>=skip?slot+1:slot;
-}
 function spin(kind='real'){
- if(spinning||$('spin').disabled)return;
+ if(spinning||loadingFile||$('spin').disabled)return;
+ if(syncProgress())return;
  syncOwned();refreshDay();
- const count=pool.length,practice=kind==='test',redo=kind==='redo';
- if(!count||(redo&&(testing||count<2||winnerIndex<0)))return;
- const index=drawIndex(count,redo?winnerIndex:-1);
+ const practice=kind==='test',redo=kind==='redo';
+ if(!pool.length||(redo&&(testing||winnerIndex<0)))return;
+ if(redo){
+  // Remove the passed edition from the actual dial, including passing titles
+  // and practice results. Persist the pass even if the page closes mid-spin.
+  passed[mode].add(pool[winnerIndex][2]);picks[mode]=null;winnerIndex=-1;
+  saveProgress();updatePool();
+  if(!pool.length){resetUI();jumpTo('masthead');return}
+  drawWheel();renderList();renderRound();
+  $('wheel-area').classList.toggle('numbered',pool.length<=24);
+ }
+ const count=pool.length,index=uniform(count);
  spinning=true;setTabsDisabled(true);
  $('import').disabled=true;$('download').disabled=true;$('winner').hidden=true;
  $('wheel-area').classList.remove('done');$('winner').removeAttribute('data-edition');
  $('wheel-area').setAttribute('aria-label',practice?'Test spin in progress':'Spin in progress');
  $('picker').classList.toggle('practice',practice);
- $(practice?'test-spin':redo?'redo':'spin').textContent=practice?'Testing…':redo?'Redo…':'Spinning…';
+ $(practice?'test-label':redo?'redo':'spin').textContent=practice?'Testing…':redo?'Redo…':'Spinning…';
  $('live-label').textContent=practice?'Test spin':redo?'Choosing a different book':'Passing the pointer';
- $('odds').textContent=practice?'Practice only.':redo?'Choosing from '+(count-1)+' other '+(count===2?'book.':'books.'):'Every eligible book has an equal chance.';
+ $('odds').textContent=practice?'Practice only.':redo?'Choosing from '+count+' remaining '+(count===1?'book.':'books.'):'Every eligible book has an equal chance.';
  const start=normalize(rotation),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const end=destination(index,start,count,reduced?0:6);
- setRotation(start);
+ setRotation(start);setPassing(indexAt(start));
  if(reduced){finishSpin(end,practice);return}
  const duration=4900;let t0,previous=-1;
  function frame(now){
@@ -644,6 +730,9 @@ function renderList(){
  if(!goodId(r[2]))a.setAttribute('aria-label',r[3]+' · Search Goodreads');
  info.append(a,small);
  if(isUpcoming(r)){const release=document.createElement('small');release.className='release-date';release.textContent='Upcoming · '+releaseLabel(r)+' · not in spins yet';info.append(release);li.dataset.upcoming='true'}
+ else if(passed[mode].has(r[2])){
+  const note=document.createElement('small');note.className='passed-book';note.textContent='Passed · Back after reset';info.append(note);li.dataset.passed='true';
+ }
  if(mode==='owned'){
   const btn=document.createElement('button');btn.type='button';btn.className='remove-book';btn.textContent='Remove';btn.disabled=spinning;
   btn.setAttribute('aria-label','Remove '+r[3]+(displayAuthor(r)?' by '+displayAuthor(r):''));
@@ -654,7 +743,7 @@ function renderList(){
  $('book-list').replaceChildren(frag);$('empty').hidden=filtered.length!==0;
  $('empty').textContent=records.length?'No matching books.':'Your shelf is empty. Tap Add book to start.';
  $('search-info').textContent=filtered.length+' of '+records.length+(records.length===1?' book shown':' books shown');
- $('upcoming-filter').textContent=(upcomingOnly?'Show all books':'Upcoming releases')+' ('+(records.length-pool.length)+')';$('upcoming-filter').setAttribute('aria-pressed',String(upcomingOnly));
+ $('upcoming-filter').textContent=(upcomingOnly?'Show all books':'Upcoming releases')+' ('+held+')';$('upcoming-filter').setAttribute('aria-pressed',String(upcomingOnly));
 }
 function resetUI(){
  const owned=mode==='owned';
@@ -664,7 +753,7 @@ function resetUI(){
  $('refresh-panel').hidden=owned;
  for(const id of ['manage-owned','owned-tools','owned-backup'])$(id).hidden=!owned;
  $('download').hidden=owned||!locallyImported;
- updatePool();const n=pool.length,total=records.length,held=total-n;testing=false;
+ readProgress(mode);updatePool();const n=pool.length,total=records.length;testing=false;
  winnerIndex=pool.findIndex(r=>r[2]===picks[mode]);
  if(winnerIndex<0)picks[mode]=null;
  setRotation(0);
@@ -677,8 +766,9 @@ function resetUI(){
  $('header-count').textContent=total+(total===1?' book':' books');$('shelf-count').textContent=total+(total===1?' title':' titles');$('wheel-number').textContent=n;
  $('wheel-sub').textContent=n===1?'eligible book':'eligible books';$('live-label').textContent=n?'Let fate choose':'Awaiting releases';$('live-title').textContent=n?'Spin for your next chapter.':'No eligible books to spin yet.';
  $('import').disabled=false;$('download').disabled=false;
+ if(!n&&passedHere){$('live-label').textContent='All passed';$('live-title').textContent='You’ve passed on every available book.'}
  if(!total){$('live-label').textContent='Empty shelf';$('live-title').textContent='Add your first book below.'}
- $('release-summary').hidden=owned&&!held;$('release-summary').textContent=held?held+' upcoming '+(held===1?'release is':'releases are')+' held until publication day.':'All '+total+' books are eligible for spins.';
+ $('release-summary').hidden=!held&&(owned||passedHere>0);$('release-summary').textContent=held?held+' upcoming '+(held===1?'release is':'releases are')+' held until publication day.':'All '+total+' books are eligible for spins.';
  $('provenance').textContent=meta.note;drawWheel();renderList();
  if(winnerIndex>=0){
   setRotation(normalize(destination(winnerIndex,0,n,0)));
@@ -743,9 +833,10 @@ $('spin').addEventListener('click',()=>spin('real'));
 $('redo').addEventListener('click',()=>spin('redo'));
 $('test-spin').addEventListener('click',()=>spin('test'));
 $('end-test').addEventListener('click',endTest);
+$('reset-wheel').addEventListener('click',clearRound);
 $('search').addEventListener('input',()=>{refreshDay();renderList()});
 $('upcoming-filter').addEventListener('click',()=>{refreshDay();upcomingOnly=!upcomingOnly;renderList()});
-window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});setInterval(refreshDay,60_000);
+window.addEventListener('focus',syncProgress);window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncProgress();refreshDay()}});setInterval(refreshDay,60_000);
 if(window.location?.hash==='#owned')setMode('owned');else resetUI();
 window.addEventListener('hashchange',()=>{if(!spinning)setMode(window.location.hash==='#owned'?'owned':'tbr')});
 </script>
