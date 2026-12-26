@@ -88,6 +88,12 @@ summary{cursor:pointer;color:var(--gold);font-weight:650;padding:5px 0;min-heigh
 @media(max-width:760px){.shell{padding:17px 12px 30px}.masthead{margin-bottom:18px}.layout{grid-template-columns:minmax(0,1fr);gap:14px}.pick-panel{padding:16px 17px 20px}.shelf{padding:18px 16px}.wheel-area{max-width:365px;margin-top:6px}.card{border-radius:17px}.books{max-height:420px}.masthead p{font-size:.8rem}}
 @media(max-width:355px){.shell{padding:12px 9px 22px}.pick-panel{padding:13px 13px 18px}.wheel-area{margin-top:8px}.live{min-height:64px}.shelf-head h2{font-size:1.5rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.wheel-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;border:1px solid #697661;padding:5px;background:#17211c;border-radius:13px;margin:17px auto 0;max-width:460px}
+.wheel-tab{min-height:44px;border:1px solid transparent;border-radius:9px;color:var(--muted);font-weight:650;background:transparent;padding:8px 10px;font-size:.9rem;line-height:1.2}
+.wheel-tab[aria-pressed="true"]{background:linear-gradient(160deg,#40513f,#303c31);border-color:#ba9b62;color:var(--cream);box-shadow:0 2px 6px #0004}
+.wheel-tab:not(:disabled):hover{color:var(--ink)}
+.wheel-tab:disabled{cursor:wait}
+@media(max-width:355px){.wheel-tabs{gap:4px;margin-top:13px}.wheel-tab{font-size:.83rem;padding:8px 5px}}
 </style>
 </head>
 <body>
@@ -95,7 +101,11 @@ summary{cursor:pointer;color:var(--gold);font-weight:650;padding:5px 0;min-heigh
 <header class="masthead">
 <div class="ornament" aria-hidden="true">✦</div>
 <h1>Ness’s Next Read</h1>
-<p><strong id="header-count">193 books</strong> · Goodreads Want to Read</p>
+<p><strong id="header-count">193 books</strong> · <span id="mode-name">Goodreads Want to Read</span></p>
+<nav class="wheel-tabs" aria-label="Choose a reading wheel">
+<button type="button" class="wheel-tab" id="tbr-mode" aria-pressed="true">Goodreads TBR</button>
+<button type="button" class="wheel-tab" id="owned-mode" aria-pressed="false">Owned Books</button>
+</nav>
 </header>
 <div class="layout">
 <section class="card pick-panel" aria-label="Spin the book wheel">
@@ -131,7 +141,7 @@ summary{cursor:pointer;color:var(--gold);font-weight:650;padding:5px 0;min-heigh
 <p class="search-info" id="search-info" aria-live="polite"></p>
 <ul class="books" id="book-list" aria-label="Books on the wheel"></ul>
 <p id="empty" class="empty" hidden>No matching books.</p>
-<details class="refresh">
+<details class="refresh" id="refresh-panel">
 <summary>Refresh the bookshelf</summary>
 <p id="provenance">Verified December 26, 2026 — all 193 entries across 10 Goodreads pages.</p>
 <p>Export your library as a CSV from <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener noreferrer">Goodreads</a>, then choose the file below. Only the <em>to-read</em> shelf is imported; changes stay on this device. Previously verified release dates are kept for matching editions. New titles without verified dates remain eligible.</p>
@@ -145,6 +155,7 @@ summary{cursor:pointer;color:var(--gold);font-weight:650;padding:5px 0;min-heigh
 </div>
 </main>
 <script id="shelf-data" type="application/json">{"rows":[[193,"","251241211","Compensation","Cerf, Augustine","1776658454l/251241211._SY75_.jpg"],[192,"","224003464","The Ha-Ha","Dawson, Jennifer","1742935050l/224003464._SY75_.jpg"],[191,"","28372019","The Bookshop on the Corner (Kirrinfief, #1)","Colgan, Jenny","1465668472l/28372019._SY75_.jpg"],[190,"","256332062","Poly","Ballard, Mia","1785804789l/256332062._SY75_.jpg"],[189,"","51283868","The Hole","Oyamada, Hiroko","1597104641l/51283868._SY75_.jpg"],[188,"","61214136","The Collected Regrets of Clover","Brammer, Mikki","1663608724l/61214136._SY75_.jpg"],[187,"","247859825","Take My Word for It: A Memoir","Burton, LeVar","1781060565l/247859825._SY75_.jpg"],[186,"","2557348","His Pain","White, Wrath James","1200088293l/2557348._SY75_.jpg"],[185,"","241042841","New Skin","Wang, Sarah","1769203165l/241042841._SY75_.jpg"],[184,"","62919394","Ripe","Etter, Sarah Rose","1686761092l/62919394._SY75_.jpg"],[183,"","222128834","High Energy Unpleasant","Brady, Fern","1733348854l/222128834._SY75_.jpg"],[182,"","215804557","The Sundowner's Dance","Keisling, Todd","1732295536l/215804557._SX50_.jpg"],[181,"","256400485","Ana Must Die (Again)","Green, E.J.","1785988112l/256400485._SY75_.jpg"],[180,"","253039027","Strange Harm","Hogarth, Ainslie","1783656316l/253039027._SY75_.jpg"],[179,"","252317288","If You Think You're Lonely Now","Moreno, Gus","1782270419l/252317288._SX50_.jpg"],[178,"","183713560","Cold Cuts & Cigarettes","Anne, Stephanie","1688493350l/183713560._SY75_.jpg"],[177,"","12924261","This Book Is Full of Spiders (John Dies at the End, #2)","Wong, David","1365496944l/12924261._SY75_.jpg"],[176,"","211934957","Soft Core","Newell, Brittany","1721344386l/211934957._SY75_.jpg"],[175,"","70251","Concrete Island","Ballard, J.G.","1386924909l/70251._SY75_.jpg"],[174,"","2260460","There Will Come Soft Rains","Bradbury, Ray","1708772529l/2260460._SX50_.jpg"],[173,"","247583260","The Man in the Watch Still Visits Me at Night","Chaplinsky, Joshua","1772278352l/247583260._SY75_.jpg"],[172,"","35458733","The Silent Companions","Purcell, Laura","1500725504l/35458733._SY75_.jpg"],[171,"","25334576","Grief Is the Thing with Feathers","Porter, Max","1491367213l/25334576._SY75_.jpg"],[170,"","4701756","Main Characters","Palmer, Bobby","1768010262l/4701756._SY75_.jpg"],[169,"","244142540","The House That Eats the Dead","Doty, Max","1763531745l/244142540._SY75_.jpg"],[168,"","127280459","Bless Your Heart (Bless Your Heart, #1)","Ryan, Lindy","1688421196l/127280459._SY75_.jpg"],[167,"","245120325","Under Story","Benjamin, Chloe","1768979997l/245120325._SY75_.jpg"],[166,"","250950040","Even Your Bones Would Do","Schultz, Claire","1775986438l/250950040._SY75_.jpg"],[165,"","75526373","Apparitions","Pottle, Adam","1684426762l/75526373._SY75_.jpg"],[164,"","14578407","Penpal","Auerbach, Dathan","1338015065l/14578407._SY75_.jpg"],[163,"","34852851","Shiver: Selected Stories","Ito, Junji","1505139005l/34852851._SX50_.jpg"],[162,"","241455102","The Other (The Outsiders Sequence, #2)","Neugebauer, Annie","1770576956l/241455102._SX50_.jpg"],[161,"","236301895","Mercutio","Heartfield, Kate","1759618663l/236301895._SY75_.jpg"],[160,"","224003717","Scream With Me: Horror Films and the Rise of American Feminism, 1968-1980","Johnson, Eleanor","1739423909l/224003717._SY75_.jpg"],[159,"","61067597","Our Hideous Progeny","McGill, C.E.","1665590745l/61067597._SY75_.jpg"],[158,"","220458596","Mayra","Gonzalez, Nicky","1733285748l/220458596._SY75_.jpg"],[157,"","240019572","Fabulous Bodies","Tingle, Chuck","1760136884l/240019572._SY75_.jpg"],[156,"","767124","Pig Tales","Darrieussecq, Marie","1328752441l/767124._SX50_.jpg"],[155,"","225699786","The Everlasting","Harrow, Alix E.","1747319669l/225699786._SX50_.jpg"],[154,"","21413760","The Upward Spiral: Using Neuroscience to Reverse the Course of Depression, One Small Change at a Time","Korb, Alex","1618630666l/21413760._SY75_.jpg"],[153,"","176450755","The Other Valley","Howard, Scott Alexander","1687105854l/176450755._SY75_.jpg"],[152,"","223363578","Crafting for Sinners","Kiefer, Jenny","1742525114l/223363578._SY75_.jpg"],[151,"","182506390","Someone You Can Build a Nest In","Wiswell, John","1696859120l/182506390._SY75_.jpg"],[150,"","241828255","One Bad Night & Other Stories","Armiento, Isabel","1758293212l/241828255._SY75_.jpg"],[149,"","20634048","Lesbian Nuns: Breaking Silence","Manahan, Nancy","1390691490l/20634048._SX50_.jpg"],[148,"","242975495","Everything Was Beautiful and Nothing Hurt","Reeves, Ben","1775142254l/242975495._SY75_.jpg"],[147,"","236772741","Innamorata (The House of Teeth, #1)","Reid, Ava","1763647057l/236772741._SX50_.jpg"],[146,"","61150781","Walking Practice","Min, Dolki","1658587049l/61150781._SY75_.jpg"],[145,"","246483849","The Stars Look Like Home","Klune, T.J.","1792679894l/246483849._SY75_.jpg"],[144,"","139390","This Perfect Day","Levin, Ira","1249566974l/139390._SY75_.jpg"],[143,"","240350990","The Secret Dinner","Montes, Raphael","1763387420l/240350990._SY75_.jpg"],[142,"","249223289","Milkiverse","Murashige, Kelly","1778294128l/249223289._SY75_.jpg"],[141,"","32712167","A House at the Bottom of a Lake","Malerman, Josh","1619907910l/32712167._SY75_.jpg"],[140,"","222683916","Exiles","Coile, Mason","1737856070l/222683916._SX50_.jpg"],[139,"","209628245","The Convenience Store by the Sea (Convenience Store by the Sea, #1)","Machida, Sonoko","1716536046l/209628245._SY75_.jpg"],[138,"","56179364","Hex","Olde Heuvelt, Thomas","1616804961l/56179364._SY75_.jpg"],[137,"","26892110","The Library at Mount Char","Hawkins, Scott","1453225113l/26892110._SY75_.jpg"],[136,"","57307172","Tell Me I’m Worthless","Rumfitt, Alison","1616766260l/57307172._SY75_.jpg"],[135,"","224044745","The Sofa","Munson, Sam","1741463470l/224044745._SX50_.jpg"],[134,"","29979836","Every Time We Meet at the Dairy Queen, Your Whole Fucking Face Explodes","Mellick III, Carlton","1461367097l/29979836._SX50_.jpg"],[133,"","57136856","Suture","Brewer, Nic","1624722964l/57136856._SY75_.jpg"],[132,"","243502814","The Good Parts","Normandin, Evann","1775745033l/243502814._SY75_.jpg"],[131,"","217388285","The Lighthouse at the Edge of the World","Dawson, J.R.","1737542838l/217388285._SX50_.jpg"],[130,"","6693658","The Divine Farce","Graziano, Michael S.A.","1354903803l/6693658._SX50_.jpg"],[129,"","217388015","Automatic Noodle (Automatic Noodle #1)","Newitz, Annalee","1731705824l/217388015._SY75_.jpg"],[128,"","222376601","Spread Me","Gailey, Sarah","1737432289l/222376601._SY75_.jpg"],[127,"","198493860","How to Become the Dark Lord and Die Trying (Dark Lord Davi, #1)","Wexler, Django","1696399460l/198493860._SY75_.jpg"],[126,"","42201850","The Need","Phillips, Helen","1560679888l/42201850._SX50_.jpg"],[125,"","221251788","Tantrum","Moulton, Rachel Eve","1733280633l/221251788._SX50_.jpg"],[124,"","231254939","Honeysuckle","Fridman-Tell, Bar","1744315965l/231254939._SY75_.jpg"],[123,"","20501606","Futuristic Violence and Fancy Suits (Zoey Ashe, #1)","Wong, David","1429313468l/20501606._SX50_.jpg"],[122,"","64402166","Mine: An Anthology of Body Autonomy Horror","Roxie Voorhees","1670378193l/64402166._SX50_.jpg"],[121,"","40539136","Lie With Me","Besson, Philippe","1555155235l/40539136._SY75_.jpg"],[120,"","791345","Picnic at Hanging Rock (Hanging Rock, #1)","Lindsay, Joan","1686902497l/791345._SY75_.jpg"],[119,"","222139784","Ghost Fish","Pennebaker, Stuart","1734622470l/222139784._SY75_.jpg"],[116,"","52568660","Mrs Death Misses Death","Godden, Salena","1587043009l/52568660._SY75_.jpg"],[115,"","242707590","Aviary","Dong, Maria","1764305259l/242707590._SY75_.jpg"],[114,"","56931505","I Wished","Cooper, Dennis","1708161015l/56931505._SY75_.jpg"],[113,"","563730","Closer","Cooper, Dennis","1705743818l/563730._SX50_.jpg"],[112,"","222376616","Honeyeater","Jennings, Kathleen","1742313027l/222376616._SY75_.jpg"],[111,"","210678433","Reservoir Bitches","de la Cerda, Dahlia","1715650335l/210678433._SY75_.jpg"],[110,"","61333647","We Can Never Leave This Place","LaRocca, Eric","1655828947l/61333647._SX50_.jpg"],[109,"","239680411","Odessa","Sher, Gabrielle","1759931071l/239680411._SY75_.jpg"],[108,"","54860449","The 2000s Made Me Gay: Essays on Pop Culture","Perry, Grace","1601339158l/54860449._SY75_.jpg"],[107,"","233333517","Invasive Species","Adams, Ellery","1753439825l/233333517._SY75_.jpg"],[106,"","240114348","Femme Feral","Beckbessinger, Sam","1756544062l/240114348._SY75_.jpg"],[105,"","33145739","Other Women","Goldberg, Nicola Maye","1480382615l/33145739._SX50_.jpg"],[104,"","223327998","Persona","Clements, Aoife Josie","1743630342l/223327998._SY75_.jpg"],[103,"","239744758","But Won't I Miss Me","Tsao, Tiffany","1771350229l/239744758._SY75_.jpg"],[102,"","51166519","Lakewood","Giddings, Megan","1579612241l/51166519._SX50_SY75_.jpg"],[101,"","242985719","Fully Baked: A Messy Memoir","Baker, Rosebud","1763745766l/242985719._SY75_.jpg"],[100,"","36208170","Woom","Ralston, Duncan","1504919313l/36208170._SY75_.jpg"],[99,"","216434351","Hunger","Choi, Jin-young","1775828547l/216434351._SY75_.jpg"],[98,"","223121131","The Hunger We Pass Down","Lee, Jen Sookfong","1739647537l/223121131._SY75_.jpg"],[97,"","374671","Mommie Dearest","Crawford, Christina","1388893124l/374671._SX50_.jpg"],[96,"","341735","Replay","Grimwood, Ken","1441156728l/341735._SY75_.jpg"],[95,"","52103409","Looking Glass (The Chronicles of Alice, #3)","Henry, Christina","1568813269l/52103409._SX50_SY75_.jpg"],[94,"","49656780","Home Body","Kaur, Rupi","1600123950l/49656780._SY75_.jpg"],[93,"","247230391","Solace House","Maclean, Will","1793872700l/247230391._SY75_.jpg"],[92,"","374233","If on a Winter's Night a Traveler","Calvino, Italo","1763828460l/374233._SY75_.jpg"],[91,"","241462206","The Weight of Fifty-Two Fingers: A Body Horror Novel","Claythorn, Sofi","1757531697l/241462206._SY75_.jpg"],[90,"","215262","Two Serious Ladies","Bowles, Jane","1172774282l/215262._SY75_.jpg"],[89,"","60141720","Return of the Monstrous-Feminine","Creed, Barbara","1656929636l/60141720._SX50_.jpg"],[88,"","395435","The Monstrous-Feminine: Film, Feminism, Psychoanalysis","Creed, Barbara","1387740512l/395435._SY75_.jpg"],[87,"","29127","The Last Unicorn (The Last Unicorn, #1)","Beagle, Peter S.","1524764327l/29127._SY75_.jpg"],[86,"","236816624","Teddy Bears Never Die","yeeun, Cho","1768583675l/236816624._SY75_.jpg"],[85,"","40961230","The Travelling Cat Chronicles","Arikawa, Hiro","1532711745l/40961230._SX50_.jpg"],[84,"","214151534","Paradise Logic","Kemp, Sophie","1719020916l/214151534._SY75_.jpg"],[83,"","50187","Dear Scott, Dearest Zelda: The Love Letters of F. Scott and Zelda Fitzgerald","Fitzgerald, F. Scott","1348439773l/50187._SY75_.jpg"],[82,"","235991801","Wretch: or, The Unbecoming of Porcelain Khaw","LaRocca, Eric","1749572423l/235991801._SY75_.jpg"],[117,"","238242239","Maneater","Graves, Ellie","1777214517l/238242239._SY75_.jpg"],[81,"","216522629","Open, Heaven","Hewitt, Seán","1721764280l/216522629._SY75_.jpg"],[80,"","55867897","A Touch of Jen","Morgan, Beth","1620709975l/55867897._SY75_.jpg"],[79,"","209891170","We'll Prescribe You a Cat (We'll Prescribe You a Cat, #1)","Ishida, Syou","1711043307l/209891170._SX50_.jpg"],[78,"","202468425","The Full Moon Coffee Shop (The Full Moon Coffee Shop, #1)","Mochizuki, Mai","1706197915l/202468425._SX50_.jpg"],[77,"","224082813","Best Wishes From the Full Moon Coffee Shop (The Full Moon Coffee Shop, #2)","Mochizuki, Mai","1739245766l/224082813._SY75_.jpg"],[76,"","224003800","Lost Souls Meet Under a Full Moon (Lost Souls, #1)","Tsujimura, Mizuki","1738932630l/224003800._SY75_.jpg"],[75,"","170448","Animal Farm","Orwell, George","1325861570l/170448._SY75_.jpg"],[74,"","25104465","Tipping the Velvet","Waters, Sarah","1425892206l/25104465._SY75_.jpg"],[73,"","19063","The Book Thief","Zusak, Markus","1522157426l/19063._SY75_.jpg"],[71,"","221254185","Mad Sisters of Esi","Tashan Mehta","1740324208l/221254185._SY75_.jpg"],[70,"","223908226","Heap Earth Upon It","Howarth, Chloe Michelle","1751993616l/223908226._SY75_.jpg"],[69,"","53733106","No One Is Talking About This","Lockwood, Patricia","1601474686l/53733106._SY75_.jpg"],[68,"","217387909","Notes on Infinity","Taylor, Austin","1730991583l/217387909._SY75_.jpg"],[67,"","57414066","Nana","Towse, Mark","1615786323l/57414066._SY75_.jpg"],[66,"","56749656","Pearl","Malerman, Josh","1623664691l/56749656._SY75_.jpg"],[65,"","223736230","Happy People Don't Live Here","Sparks, Amber","1747806872l/223736230._SY75_.jpg"],[64,"","22551739","The Soul of Discipline: The Simplicity Parenting Approach to Warm, Firm, and Calm Guidance- From Toddlers to Teens","Payne, Kim John","1410766064l/22551739._SY75_.jpg"],[63,"","60495975","Queer Little Nightmares","Ly, David","1645817222l/60495975._SX50_.jpg"],[62,"","222111716","Pink Neon","Stockton, Megan","1736444996l/222111716._SY75_.jpg"],[61,"","43685241","Life for Sale","Mishima, Yukio","1554171978l/43685241._SY75_.jpg"],[118,"","239234585","Not Your Final Girl","Randolph, Mikayla","1761890586l/239234585._SY75_.jpg"],[60,"","55298324","Mrs. March","Feito, Virginia","1602621777l/55298324._SY75_.jpg"],[59,"","215819823","Insignificant Others","Jio, Sarah","1723027865l/215819823._SY75_.jpg"],[58,"","223461271","We All Rot Eventually: A Horror Novella","Ballard, Mia","1739024138l/223461271._SY75_.jpg"],[57,"","237025663","Itch!","Amor, Gemma","1750648149l/237025663._SY75_.jpg"],[56,"","61420120","Natural Beauty","Huang, Ling Ling","1659407685l/61420120._SX50_.jpg"],[55,"","6482837","Before I Fall","Oliver, Lauren","1361044695l/6482837._SY75_.jpg"],[54,"","216684512","The Burial Tide","Sharpson, Neil","1739962134l/216684512._SY75_.jpg"],[53,"","17934530","Annihilation (Southern Reach, #1)","VanderMeer, Jeff","1403941587l/17934530._SX50_.jpg"],[52,"","58934632","Winterset Hollow","Durham, Jonathan Edward","1630955865l/58934632._SX50_.jpg"],[51,"","196674610","Jellyfish Have No Ears","Rosenfeld, Adèle","1704838164l/196674610._SY75_.jpg"],[50,"","220161567","A Game in Yellow","Piper, Hailey","1733795436l/220161567._SY75_.jpg"],[72,"","235629772","For Human Use","Pierce, Sarah G.","1765918912l/235629772._SY75_.jpg"],[49,"","228214599","The Scald-Crow","Daly, Grace","1744580698l/228214599._SY75_.jpg"],[48,"","217388147","The Hounding","Purvis, Xenobe","1727253986l/217388147._SY75_.jpg"],[47,"","17259345","Aqua viva","Lispector, Clarice","1486816030l/17259345._SY75_.jpg"],[46,"","44063560","When Darkness Loves Us","Engstrom, Elizabeth","1550577592l/44063560._SY75_.jpg"],[45,"","25733573","Reasons to Stay Alive","Haig, Matt","1453057036l/25733573._SX50_.jpg"],[44,"","217387664","The Island of Last Things","Sloley, Emma","1732124805l/217387664._SY75_.jpg"],[43,"","44279110","My Year of Rest and Relaxation","Moshfegh, Ottessa","1597676656l/44279110._SY75_.jpg"],[42,"","218153866","Storybook Ending","Macdonald, Moira","1735839776l/218153866._SY75_.jpg"],[41,"","218460347","The Road to Tender Hearts","Hartnett, Annie","1729826481l/218460347._SY75_.jpg"],[40,"","50262048","Before and After (Before and After, #1)","Shanahan, Andrew","1578067873l/50262048._SY75_.jpg"],[39,"","53195923","Nothing but Blackened Teeth","Khaw, Cassandra","1610469240l/53195923._SY75_.jpg"],[38,"","222376624","The Autumn Springs Retirement Home Massacre","Fracassi, Philip","1736439563l/222376624._SY75_.jpg"],[37,"","223296389","Midnight Timetable: A Novel in Ghost Stories","Chung, Bora","1743273023l/223296389._SY75_.jpg"],[36,"","22186869","Welcome to Heidi","Clements, Heidi","1400498575l/22186869._SX50_.jpg"],[35,"","50892288","The Hollow Places","Kingfisher, T.","1600022295l/50892288._SY75_.jpg"],[34,"","36426220","Full Brutal","Triana, Kristopher","1521078260l/36426220._SY75_.jpg"],[33,"","125396649","Silent Key","Hightower, Laurel","1680728035l/125396649._SY75_.jpg"],[32,"","35900387","Eleanor Oliphant Is Completely Fine","Honeyman, Gail","1557858891l/35900387._SY75_.jpg"],[31,"","227848751","The Society of Unknowable Objects","Brown, Gareth","1741984594l/227848751._SY75_.jpg"],[30,"","59924","The Lathe of Heaven","Le Guin, Ursula K.","1433084322l/59924._SX50_.jpg"],[29,"","25716567","13 Ways of Looking at a Fat Girl","Awad, Mona","1445534207l/25716567._SY75_.jpg"],[28,"","59366193","All's Well","Awad, Mona","1657125309l/59366193._SY75_.jpg"],[27,"","28695606","FantasticLand","Bockoven, Mike","1459328318l/28695606._SX50_.jpg"],[26,"","207293815","Sky Full of Elephants","Campbell, Cebo","1707161023l/207293815._SY75_.jpg"],[25,"","52379735","The Echo Wife","Gailey, Sarah","1588791809l/52379735._SY75_.jpg"],[24,"","32855689","You Should Have Left","Kehlmann, Daniel","1484027906l/32855689._SX50_.jpg"],[23,"","127282597","Green Dot","Gray, Madeleine","1696972364l/127282597._SY75_.jpg"],[22,"","13079982","Fahrenheit 451","Bradbury, Ray","1383718290l/13079982._SY75_.jpg"],[21,"","104625853","Peach Pit: Sixteen Stories of Unsavory Women","Llewellyn, Molly","1681215006l/104625853._SY75_.jpg"],[20,"","44170","The Looking Glass Wars (The Looking Glass Wars, #1)","Beddor, Frank","1354845928l/44170._SX50_.jpg"],[19,"","210241802","Over His Dead Body.","Riot, Jessa","1711058060l/210241802._SY75_.jpg"],[18,"","157184735","Rouge","Awad, Mona","1684423250l/157184735._SY75_.jpg"],[17,"","10737650","The Marbled Swarm","Cooper, Dennis","1306344089l/10737650._SY75_.jpg"],[16,"","676737","Grendel","Gardner, John","1347871284l/676737._SY75_.jpg"],[15,"","50931741","With or Without You","Leavitt, Caroline","1570991468l/50931741._SY75_.jpg"],[13,"","48635845","Little Eyes","Schweblin, Samanta","1576535877l/48635845._SY75_.jpg"],[12,"","220772","Come Closer","Gran, Sara","1309198030l/220772._SX50_.jpg"],[14,"","217453576","Immaculate Conception","Huang, Ling Ling","1728663685l/217453576._SY75_.jpg"],[11,"","57246958","Tacky: Love Letters to the Worst Culture We Have to Offer","King, Rax","1615555797l/57246958._SY75_.jpg"],[10,"","199454309","The Princess of 72nd Street","Kraf, Elaine","1705462248l/199454309._SY75_.jpg"],[9,"","56379083","New Animal","Baxter, Ella","1612226072l/56379083._SY75_.jpg"],[8,"","60094111","Tear","McKeen, Erica","1653953261l/60094111._SY75_.jpg"],[7,"","198619651","Psych Ward Blues","Sonnet, Judith","1696996821l/198619651._SX50_.jpg"],[6,"","48328","Revolutionary Road","Yates, Richard","1759183553l/48328._SY75_.jpg"],[5,"","32871394","The Pisces","Broder, Melissa","1500926737l/32871394._SY75_.jpg"],[4,"","2099223","The Delivery Man","Jr., Joe McGinniss","1328822605l/2099223._SX50_.jpg"],[3,"","61877068","Pornography for the End of the World","Vidito, Brendan","1659803519l/61877068._SY75_.jpg"],[2,"","17788344","Modern Grimmoire: Contemporary Fairy Tales, Fables & Folklore","Cohen, Michael Harris","1365553928l/17788344._SX50_.jpg"],[1,"","48669816","Roundabout","Nguyen, Phong","1572746132l/48669816._SY75_.jpg"]],"meta":{"note":"Verified December 26, 2026 — all 193 entries across 10 Goodreads pages.","pages":[20,20,20,20,20,20,20,20,20,13],"fingerprint":429776096,"releaseDates":{"253039027":"2027-03-02","249223289":"2027-02-02","246483849":"2027-01-12","250950040":"2027-01-12","251241211":"2027-01-19","252317288":"2027-02-16","256400485":"2027-05-04"},"releaseAudit":"Selected-edition publication dates checked December 26, 2026 against Goodreads for all 193 entries."}}</script>
+<script id="owned-data" type="application/json">{"rows":[[1,"","199797823","Pink Slime","Fernanda Trías","https://www.bookhavenbooks.com/cdn/shop/files/9781668049778.jpg?v=1715372208"],[2,"","73449","Great Tales and Poems of Edgar Allan Poe","Edgar Allan Poe","https://target.scene7.com/is/image/Target/GUEST_fd50acc8-1cd7-4ece-8e30-cd007d7c5bd0"],[3,"","53733106","No One Is Talking About This","Patricia Lockwood","1601474686l/53733106._SY75_.jpg"],[4,"","254452","Grimms’ Fairy Tales","Jacob and Wilhelm Grimm (illustrated by Fritz Kredel)","https://u-mercari-images.mercdn.net/photos/m30208130308_1.jpg?_=1760384162&quality=75&width=2560"],[5,"","903833","Porno","Irvine Welsh","https://covers.openlibrary.org/b/isbn/9780393324501-M.jpg?default=false"],[6,"","676520","Vox","Nicholson Baker","https://images1.penguinrandomhouse.com/smedia/9780679742111"],[7,"","37796866","Vox","Christina Dalcher","https://is1-ssl.mzstatic.com/image/thumb/Publication128/v4/0d/ae/02/0dae021a-52ae-2ac4-45ac-1a92073dc621/9780440000822.jpg/1200x1200wz.jpg"],[8,"","12998073","My Favorite Fangs: The Story of the Von Trapp Family Vampires","Alan Goldsher","https://covers.openlibrary.org/b/isbn/9780312640200-M.jpg?default=false"],[9,"","58653822","Sea of Tranquility","Emily St. John Mandel","https://target.scene7.com/is/image/Target/GUEST_76b82c4e-62ea-4ecd-a297-b98b1e1dedd1"],[10,"","243972","Margery Kempe","Robert Glück","https://www.nyrb.com/cdn/shop/products/gluck.4_f2ad5091-3085-4966-bbeb-01f68d26f88d.jpg?v=1578067061"],[11,"","71872920","Witch of Wild Things","Raquel Vasquez Gilliland","https://covers.openlibrary.org/b/isbn/9780593548578-M.jpg?default=false"],[12,"","44564879","Blooming: Poems on Love, Self-Discovery, and Femininity","Alexandra Vasiliu","https://covers.openlibrary.org/b/isbn/9781799121374-M.jpg?default=false"],[13,"","58785998","Trenchcoats, Towers, and Trolls: Cyberpunk Fairy Tales","Rhonda Parrish (editor)","https://covers.openlibrary.org/b/isbn/9781734054552-M.jpg?default=false"],[14,"","273458","Check, Please!: Dating, Mating, and Extricating","Janice Dickinson","https://covers.openlibrary.org/b/isbn/9780060763916-M.jpg?default=false"],[15,"","59248391","Mine","Delilah S. Dawson","https://images1.penguinrandomhouse.com/cover/9780593413807"],[16,"","38612739","Pet","Akwaeke Emezi","https://images.squarespace-cdn.com/content/v1/57b65218ff7c50cc36782844/1616967175958-LDLISAT18T7FJXXLHJ9W/pet%2Bcover%2Bweb.jpg"]],"meta":{"note":"16 books from the owned bookshelf.","source":"Top shelf, December 26, 2026"}}</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -156,6 +167,8 @@ let locallyImported=false;
 try {const saved=JSON.parse(localStorage.getItem(localKey)||'null');
  if(saved&&Array.isArray(saved.rows)&&saved.rows.length&&saved.rows.every(r=>Array.isArray(r)&&/^\d+$/.test(r[2])&&typeof r[3]==='string'&&typeof r[4]==='string')&&new Set(saved.rows.map(r=>r[2])).size===saved.rows.length){records=saved.rows;meta=saved.meta;locallyImported=true;}
 }catch{}
+const ownedSnapshot=JSON.parse($('owned-data').textContent);
+let mode='tbr',tbrRecords=records,tbrMeta=meta;
 let rotation=0, spinning=false, winnerIndex=-1, pool=[], eligibilityDay="", upcomingOnly=false;
 const releaseDates=snapshot.meta.releaseDates||{};
 function localDay(now=new Date()){return String(now.getFullYear()).padStart(4,"0")+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")}
@@ -176,7 +189,7 @@ function authorName(raw) {
 }
 function displayAuthor(r){return authorName(r[4])}
 function url(r){return 'https://www.goodreads.com/book/show/'+r[2]}
-function coverUrl(r){return r[5]?BASE+r[5]:''}
+function coverUrl(r){return r[5]?(r[5].startsWith('https://')?r[5]:BASE+r[5]):''}
 function indexAt(rot,n=pool.length){return Math.min(n-1,Math.floor(normalize(-rot)/(360/n)))}
 function destination(index,current,n=pool.length,turns=6){
  const center=normalize(-(index+.5)*360/n);
@@ -213,10 +226,25 @@ function drawWheel(){
   ctx.lineTo(c+(R+3)*Math.cos(a),c+(R+3)*Math.sin(a));
   ctx.lineWidth=i%10===0?2:1;ctx.strokeStyle=i%10===0?'#f0d7a0':'#c3a77d';ctx.stroke();
  }
+ if(n>0&&n<=24){
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 33px Georgia,serif';
+  for(let i=0;i<n;i++){
+   const a=-Math.PI/2+(i+.5)*step,x=c+318*Math.cos(a),y=c+318*Math.sin(a);
+   ctx.strokeStyle='#1c211a';ctx.lineWidth=5;ctx.strokeText(String(i+1),x,y);ctx.fillStyle='#fff1cd';ctx.fillText(String(i+1),x,y);
+  }
+ }
  ring(inside,'#d3ac75',3);ring(R,'#c6a56d',3);
  // A delicate inner ring provides visual reference without illegible hundreds of labels.
  ring(inside+14,'#ad936366',1);
 }
+function setMode(next){
+ if(spinning||next===mode)return;
+ if(mode==='tbr'){tbrRecords=records;tbrMeta=meta}
+ mode=next;records=mode==='owned'?ownedSnapshot.rows:tbrRecords;meta=mode==='owned'?ownedSnapshot.meta:tbrMeta;
+ upcomingOnly=false;$('search').value='';
+ resetUI();
+}
+function setTabsDisabled(value){$('tbr-mode').disabled=value;$('owned-mode').disabled=value}
 function setRotation(r){
  rotation=r;rotor.style.transform='rotate('+r+'deg)';
  rotor.dataset.rotation=String(r);
@@ -246,12 +274,12 @@ function showWinner(index){
 }
 function spin(){
  if(spinning)return;refreshDay();if(!pool.length)return;
- spinning=true; $('spin').disabled=true;$('import').disabled=true;$('download').disabled=true;$('winner').hidden=true;
+ spinning=true; setTabsDisabled(true); $('spin').disabled=true;$('import').disabled=true;$('download').disabled=true;$('winner').hidden=true;
  $('wheel-area').classList.remove('done');$('winner').removeAttribute('data-edition');
  $('spin').textContent='Spinning…';$('live-label').textContent='Passing the pointer';
  const index=uniform(pool.length),start=normalize(rotation),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,end=destination(index,start,pool.length,reduced?0:6);
  setRotation(start);
- if(reduced){setRotation(normalize(end));const landed=indexAt(rotation);setPassing(landed);showWinner(landed);spinning=false;$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;return;}
+ if(reduced){setRotation(normalize(end));const landed=indexAt(rotation);setPassing(landed);showWinner(landed);spinning=false;setTabsDisabled(false);$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;return;}
  const duration=4900;let t0,previous=-1;
  function frame(now){
   if(t0===undefined)t0=now;const p=Math.min(1,(now-t0)/duration);
@@ -262,7 +290,7 @@ function spin(){
   // Resolve the winner from the same geometry the pointer uses; target is at a sector's center.
   setRotation(normalize(end));const landed=indexAt(rotation);
   setPassing(landed);showWinner(landed);
-  spinning=false;$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;
+  spinning=false;setTabsDisabled(false);$('spin').disabled=false;$('import').disabled=false;$('download').disabled=false;
  }
  requestAnimationFrame(frame);
 }
@@ -280,6 +308,12 @@ function renderList(){
  $('upcoming-filter').textContent=(upcomingOnly?'Show all books':'Upcoming releases')+' ('+(records.length-pool.length)+')';$('upcoming-filter').setAttribute('aria-pressed',String(upcomingOnly));
 }
 function resetUI(){
+ const owned=mode==='owned';
+ $('tbr-mode').setAttribute('aria-pressed',String(!owned));$('owned-mode').setAttribute('aria-pressed',String(owned));
+ $('mode-name').textContent=owned?'Owned Books':'Goodreads Want to Read';
+ $('shelf-heading').textContent=owned?'Owned Books':'The Bookshelf';
+ $('upcoming-filter').hidden=owned;$('refresh-panel').hidden=owned;
+ $('download').hidden=owned||!locallyImported;
  updatePool();const n=pool.length,total=records.length,held=total-n;winnerIndex=-1;setRotation(0);
  $('winner').hidden=true;$('winner').removeAttribute('data-edition');$('wheel-area').classList.remove('done');
  $('wheel-area').setAttribute('aria-label','Wheel with '+n+' equal segments and a fixed pointer');
@@ -287,7 +321,7 @@ function resetUI(){
  $('wheel-sub').textContent='eligible books';$('live-label').textContent=n?'Let fate choose':'Awaiting releases';$('live-title').textContent=n?'Spin for your next chapter.':'No eligible books to spin yet.';
  $('spin').textContent=n?'Spin the Wheel':'No eligible books';$('spin').disabled=!n;$('import').disabled=false;$('download').disabled=false;
  $('odds').textContent=n?'Each eligible book has a 1 in '+n+' chance on every spin.':'All current books are awaiting publication.';
- $('release-summary').textContent=held?held+' upcoming '+(held===1?'release is':'releases are')+' held until publication day.':'All '+total+' books are eligible for spins.';
+ $('release-summary').hidden=owned;$('release-summary').textContent=owned?'':held?held+' upcoming '+(held===1?'release is':'releases are')+' held until publication day.':'All '+total+' books are eligible for spins.';
  $('provenance').textContent=meta.note; drawWheel();renderList();
 }
 function csvRows(text){
@@ -321,30 +355,33 @@ function parseExport(text){
  return out;
 }
 $('import').addEventListener('change',async e=>{
- const file=e.target.files?.[0];if(!file||spinning)return;
+ const file=e.target.files?.[0];if(!file||spinning||mode!=='tbr')return;
+ setTabsDisabled(true);$('spin').disabled=true;
  try{
   const newRows=parseExport(await file.text());
-  records=newRows;meta={note:'Imported from a Goodreads CSV on '+new Date().toLocaleDateString()+'. '+records.length+' unique edition IDs; not a live shelf verification.'};
+  locallyImported=true;records=newRows;meta={note:'Imported from a Goodreads CSV on '+new Date().toLocaleDateString()+'. '+records.length+' unique edition IDs; not a live shelf verification.'};
   $('search').value='';upcomingOnly=false;resetUI();$('download').hidden=false;locallyImported=true;
   let stored=false;
   try{localStorage.setItem(localKey,JSON.stringify({rows:records,meta}));stored=true;}catch{}
 
   $('message').textContent='Imported '+records.length+' books. '+records.filter(r=>!r[5]).length+' have no stored cover URL. '+(stored?'Saved on this device.':'This import lasts for the current session only.');
  }catch(err){$('message').textContent=err.message||'Could not import this CSV.'}
- e.target.value='';
+ e.target.value='';setTabsDisabled(false);$('spin').disabled=!pool.length;
 });
 $('download').addEventListener('click',()=>{
- if(spinning)return;
+ if(spinning||mode!=='tbr')return;
  records=snapshot.rows;meta=snapshot.meta;locallyImported=false;
  try{localStorage.removeItem(localKey)}catch{}
  $('search').value='';upcomingOnly=false;resetUI();$('download').hidden=true;
  $('message').textContent='Original bookshelf restored.';
 });
+$('tbr-mode').addEventListener('click',()=>setMode('tbr'));
+$('owned-mode').addEventListener('click',()=>setMode('owned'));
 $('spin').addEventListener('click',spin);
 $('search').addEventListener('input',()=>{refreshDay();renderList()});
 $('upcoming-filter').addEventListener('click',()=>{refreshDay();upcomingOnly=!upcomingOnly;renderList()});
 window.addEventListener('focus',refreshDay);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});setInterval(refreshDay,60_000);
-resetUI();$('download').hidden=!locallyImported;
+resetUI();
 </script>
 </body>
 </html>
